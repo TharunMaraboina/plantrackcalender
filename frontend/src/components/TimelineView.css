@@ -1,0 +1,241 @@
+/* ============================================================
+   TimelineView — 24-hour Google-Calendar-style day view
+   ============================================================ */
+
+.timeline-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-color);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.timeline-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.timeline-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--calendar-border);
+  flex-shrink: 0;
+}
+
+.tl-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--primary-color);
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition: opacity 0.2s;
+}
+.tl-back-btn:hover { opacity: 0.7; }
+
+.tl-date {
+  flex: 1;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.tl-actions {
+  display: flex;
+  align-items: center;
+}
+
+.tl-smart-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tl-smart-btn:hover {
+  background-color: var(--accent-secondary);
+  border-color: var(--accent-primary);
+}
+
+.tl-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* ── Rail ────────────────────────────────────────────────── */
+.timeline-rail {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  padding-right: 1rem;
+  scroll-behavior: smooth;
+  cursor: crosshair;
+}
+
+/* Hour rows */
+.hour-row {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.hour-label {
+  width: 60px;
+  min-width: 60px;
+  padding: 0 8px 0 4px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  transform: translateY(-8px);
+  text-align: right;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hour-line {
+  flex: 1;
+  height: 1px;
+  margin-top: 0;
+  background: var(--timeline-rail);
+  pointer-events: none;
+}
+
+/* ── Task blocks ─────────────────────────────────────────── */
+.task-block {
+  position: absolute;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  border-left: 4px solid rgba(255,255,255,0.4);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 10;
+}
+
+.task-block:hover {
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+  filter: brightness(1.08);
+  z-index: 20;
+}
+
+.task-block--upcoming {
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  color: white;
+}
+.task-block--inprogress {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1c1c1c;
+}
+.task-block--completed {
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: white;
+}
+.task-block--missed {
+  background: linear-gradient(135deg, #ef4444, #f87171);
+  color: white;
+}
+
+.task-block-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.task-block-time {
+  font-size: 0.68rem;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-block-badge {
+  font-size: 0.62rem;
+  opacity: 0.75;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Current time needle ─────────────────────────────────── */
+.time-needle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.needle-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--needle-color);
+  flex-shrink: 0;
+  margin-left: 56px;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+  animation: pulse-needle 2s infinite;
+}
+
+@keyframes pulse-needle {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); }
+  50%       { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.1); }
+}
+
+.needle-line {
+  flex: 1;
+  height: 2px;
+  background: var(--needle-color);
+  opacity: 0.8;
+}
+
+.needle-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--needle-color);
+  margin-left: 4px;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .timeline-header { padding: 0.75rem 1rem; flex-wrap: wrap; }
+  .tl-date { font-size: 1rem; }
+  .task-block-badge { display: none; }
+}
